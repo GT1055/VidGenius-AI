@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "VidGenius AI - YouTube Creator Assistant",
+  "version": "1.0.0",
+  "description": "AI-powered SEO optimization, A/B testing, and analytics for YouTube creators. Bulk optimize titles, descriptions, and thumbnails directly in YouTube Studio.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://studio.youtube.com/*",
+    "https://www.youtube.com/*",
+    "https://vidgenius.ai/*",
+    "https://staging.vidgenius.ai/*",
+    "http://localhost:3000/*",
+    "http://localhost:3001/*",
+    "http://localhost:8000/*",
+    "http://localhost:8001/*",
+    "https://vidgenius-alb-1061434333.ap-south-1.elb.amazonaws.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://studio.youtube.com/*"
+      ],
+      "js": ["content-script.js"],
+      "css": ["styles.css"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "VidGenius AI Assistant",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["sidebar.html", "styles.css"],
+      "matches": ["https://studio.youtube.com/*"]
+    }
+  ]
+}

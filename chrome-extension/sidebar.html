@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VidGenius AI Sidebar</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: white;
+            color: #333;
+            width: 100%;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-container {
+            padding: 20px;
+            height: 100%;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ff6b35;
+            padding-bottom: 16px;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            width: 24px;
+            height: 24px;
+            background: #ff6b35;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #666;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .video-info {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .video-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .video-id {
+            font-size: 12px;
+            color: #666;
+            font-family: monospace;
+        }
+
+        .optimization-section {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-icon {
+            font-size: 18px;
+        }
+
+        .optimization-btn {
+            width: 100%;
+            padding: 12px 16px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .optimization-btn:hover {
+            background: #e55a2e;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
+        }
+
+        .optimization-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .optimization-btn.loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .optimization-btn.loading::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .bulk-section {
+            background: #e8f5e8;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 2px solid #28a745;
+        }
+
+        .bulk-btn {
+            width: 100%;
+            padding: 14px 16px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .bulk-btn:hover {
+            background: #218838;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(40, 167, 69, 0.3);
+        }
+
+        .analytics-section {
+            background: #fff3cd;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 2px solid #ffc107;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ff6b35;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .progress-section {
+            margin-bottom: 20px;
+        }
+
+        .progress-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        .progress-item:last-child {
+            border-bottom: none;
+        }
+
+        .progress-status {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-processing {
+            background: #cce5ff;
+            color: #0056b3;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .footer-section {
+            border-top: 1px solid #eee;
+            padding-top: 16px;
+            margin-top: 20px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+        }
+
+        .footer-links a {
+            color: #ff6b35;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: #e55a2e;
+            text-decoration: underline;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            z-index: 1000;
+            font-size: 14px;
+            font-weight: 500;
+            transform: translateY(-100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .notification.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .notification.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .notification.info {
+            background: #cce5ff;
+            color: #0056b3;
+            border: 1px solid #b3d7ff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .empty-state-btn {
+            padding: 10px 20px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .empty-state-btn:hover {
+            background: #e55a2e;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 400px) {
+            .sidebar-container {
+                padding: 16px;
+            }
+
+            .stat-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .optimization-btn, .bulk-btn {
+                font-size: 13px;
+                padding: 10px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar-container">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon">V</div>
+                <div class="logo-text">VidGenius AI</div>
+            </div>
+            <button class="close-btn" id="close-sidebar" title="Close sidebar">×</button>
+        </div>
+
+        <!-- Video Information -->
+        <div id="video-info" class="video-info" style="display: none;">
+            <div id="video-title" class="video-title">Loading video data...</div>
+            <div id="video-id" class="video-id">Video ID: -</div>
+        </div>
+
+        <!-- Empty State (shown when no video is loaded) -->
+        <div id="empty-state" class="empty-state">
+            <div class="empty-state-icon">📹</div>
+            <div class="empty-state-text">
+                Navigate to a video editor in YouTube Studio to start optimizing your content with VidGenius AI.
+            </div>
+            <button class="empty-state-btn" onclick="window.open('https://studio.youtube.com/channel/UC/videos', '_blank')">
+                Open YouTube Studio
+            </button>
+        </div>
+
+        <!-- Optimization Section -->
+        <div id="optimization-section" class="optimization-section" style="display: none;">
+            <div class="section-title">
+                <span class="section-icon">✨</span>
+                Video Optimization
+            </div>
+            
+            <button id="optimize-title" class="optimization-btn">
+                <span>📝</span>
+                Optimize Title
+            </button>
+            
+            <button id="optimize-description" class="optimization-btn">
+                <span>📄</span>
+                Optimize Description
+            </button>
+            
+            <button id="generate-thumbnail" class="optimization-btn">
+                <span>🎨</span>
+                Generate AI Thumbnail
+            </button>
+            
+            <button id="optimize-tags" class="optimization-btn">
+                <span>🏷️</span>
+                Optimize Tags
+            </button>
+        </div>
+
+        <!-- Bulk Optimization Section -->
+        <div class="bulk-section">
+            <div class="section-title">
+                <span class="section-icon">🚀</span>
+                Bulk Actions
+            </div>
+            
+            <button id="bulk-optimize-channel" class="bulk-btn">
+                <span>⚡</span>
+                Optimize All Videos
+            </button>
+            
+            <button id="bulk-thumbnail" class="bulk-btn">
+                <span>🖼️</span>
+                Generate All Thumbnails
+            </button>
+        </div>
+
+        <!-- Analytics Section -->
+        <div class="analytics-section">
+            <div class="section-title">
+                <span class="section-icon">📊</span>
+                Quick Stats
+            </div>
+            
+            <div class="stat-grid">
+                <div class="stat-item">
+                    <span id="videos-optimized" class="stat-value">0</span>
+                    <div class="stat-label">Videos Optimized</div>
+                </div>
+                <div class="stat-item">
+                    <span id="thumbnails-generated" class="stat-value">0</span>
+                    <div class="stat-label">Thumbnails Generated</div>
+                </div>
+                <div class="stat-item">
+                    <span id="performance-boost" class="stat-value">0%</span>
+                    <div class="stat-label">Avg Performance Boost</div>
+                </div>
+                <div class="stat-item">
+                    <span id="time-saved" class="stat-value">0h</span>
+                    <div class="stat-label">Time Saved</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div id="progress-section" class="progress-section" style="display: none;">
+            <div class="section-title">
+                <span class="section-icon">⏳</span>
+                Recent Activity
+            </div>
+            <div id="progress-list">
+                <!-- Progress items will be added here dynamically -->
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer-section">
+            <div class="footer-links">
+                <a href="#" id="help-link">Help</a>
+                <a href="#" id="settings-link">Settings</a>
+                <a href="#" id="dashboard-link">Dashboard</a>
+            </div>
+        </div>
+
+        <!-- Notification -->
+        <div id="notification" class="notification"></div>
+    </div>
+
+    <script src="sidebar.js"></script>
+</body>
+</html>

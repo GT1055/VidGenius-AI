@@ -1,0 +1,96 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:14
+    container_name: vidgenius-postgres-staging
+    environment:
+      POSTGRES_DB: vidgenius
+      POSTGRES_USER: vidgenius
+      POSTGRES_PASSWORD: VidGenius2024!
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vidgenius -d vidgenius"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: vidgenius-redis-staging
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    container_name: vidgenius-backend-staging
+    environment:
+      - ENVIRONMENT=staging
+      - DATABASE_URL=postgresql://vidgenius:VidGenius2024!@postgres:5432/vidgenius
+      - REDIS_URL=redis://redis:6379
+      - SECRET_KEY=staging-secret-key-change-in-production-2024
+      - YOUTUBE_API_KEY=YOUR_YOUTUBE_API_KEY
+      - OPENAI_API_KEY=demo-key
+      - GOOGLE_CLIENT_ID=[REDACTED_GOOGLE_CLIENT_ID]
+      - GOOGLE_CLIENT_SECRET=[REDACTED_GOOGLE_CLIENT_SECRET]
+      - GOOGLE_REDIRECT_URI=https://staging.vidgenius.ai/auth/google/callback
+      - CORS_ORIGINS=["https://staging.vidgenius.ai","http://192.81.215.74:3000","http://192.81.215.74"]
+      - AWS_REGION=ap-south-1
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        NEXT_PUBLIC_API_URL: http://192.81.215.74:8000
+        NEXT_PUBLIC_ENVIRONMENT: staging
+    container_name: vidgenius-frontend-staging
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=http://192.81.215.74:8000
+      - NEXT_PUBLIC_ENVIRONMENT=staging
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local

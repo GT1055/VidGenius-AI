@@ -1,0 +1,77 @@
+# VidGenius AI - Local Development Environment
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    container_name: vidgenius_postgres
+    environment:
+      POSTGRES_DB: vidgenius
+      POSTGRES_USER: vidgenius
+      POSTGRES_PASSWORD: vidgenius_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - vidgenius_network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: vidgenius_redis
+    ports:
+      - "6379:6379"
+    networks:
+      - vidgenius_network
+
+  # Backend API (FastAPI)
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: vidgenius_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://vidgenius:vidgenius_dev_password@postgres:5432/vidgenius
+      - REDIS_URL=redis://redis:6379/0
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - YOUTUBE_API_KEY=${YOUTUBE_API_KEY}
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./backend:/app
+    networks:
+      - vidgenius_network
+    restart: unless-stopped
+
+  # Frontend (Next.js)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: vidgenius_frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    networks:
+      - vidgenius_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  vidgenius_network:
+    driver: bridge

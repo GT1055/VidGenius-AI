@@ -1,0 +1,45 @@
+=== VidGenius.ai DNS Configuration for Namecheap ===
+
+STEP 1: Switch to Namecheap BasicDNS (click "Change DNS Type")
+
+STEP 2: Add these DNS records using "Add New Record":
+
+=== SSL CERTIFICATE VALIDATION (Add First) ===
+Record 1:
+Type: CNAME Record
+Host: _ec78d60e8574b69c06f4e58609f7500d
+Value: _8a452a640fad379e9093b5de64533773.xlfgrmvvlj.acm-validations.aws.
+TTL: 5 min
+
+Record 2:  
+Type: CNAME Record
+Host: _76a900dab533147b0ef71f442bc7a140.www
+Value: _180d3e657866f5ef7b91e30978141d23.xlfgrmvvlj.acm-validations.aws.
+TTL: 5 min
+
+=== MAIN DOMAIN RECORDS (Add After SSL Validates) ===
+Record 3:
+Type: A Record  
+Host: @
+Value: 13.200.123.20
+TTL: 5 min
+
+Record 4:
+Type: CNAME Record
+Host: www  
+Value: vidgenius-alb-1061434333.ap-south-1.elb.amazonaws.com.
+TTL: 5 min
+
+=== NOTES ===
+- Remove any existing @ and www records that conflict
+- Make sure CNAME values end with a dot (.)
+- Add SSL validation records first, wait 10-15 minutes
+- Then add main domain records
+- Total propagation time: 15-30 minutes
+
+=== NEXT STEPS ===
+Once DNS records are added:
+1. SSL certificate will auto-validate (10-15 minutes)
+2. Domain will point to VidGenius servers (5-30 minutes)  
+3. HTTPS listener will be configured automatically
+4. VidGenius.ai will be live and secure!

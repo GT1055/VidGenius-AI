@@ -1,0 +1,76 @@
+{
+  "family": "vidgenius-ai-backend",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::746669201078:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::746669201078:role/vidgenius-task-role",
+  "containerDefinitions": [
+    {
+      "name": "vidgenius-backend",
+      "image": "746669201078.dkr.ecr.ap-south-1.amazonaws.com/vidgenius-ai:v1757752491",
+      "portMappings": [
+        {
+          "containerPort": 8000,
+          "protocol": "tcp"
+        }
+      ],
+      "essential": true,
+      "environment": [
+        {
+          "name": "ENVIRONMENT",
+          "value": "production"
+        },
+        {
+          "name": "AWS_REGION",
+          "value": "ap-south-1"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "DATABASE_URL",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:746669201078:secret:vidgenius/database-url-qVQOkH"
+        },
+        {
+          "name": "SECRET_KEY",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:746669201078:secret:vidgenius/secret-key-CrbBPL"
+        },
+        {
+          "name": "YOUTUBE_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:746669201078:secret:vidgenius/youtube-api-key-B6tn4z"
+        },
+        {
+          "name": "OPENAI_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:746669201078:secret:vidgenius/openai-api-key-rqjh5w"
+        },
+        {
+          "name": "RAZORPAY_KEY_ID",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:746669201078:secret:vidgenius/razorpay-key-id-dOEz2U"
+        },
+        {
+          "name": "RAZORPAY_KEY_SECRET",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:746669201078:secret:vidgenius/razorpay-key-secret-T0KNIs"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/vidgenius-ai",
+          "awslogs-region": "ap-south-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "healthCheck": {
+        "command": [
+          "CMD-SHELL",
+          "curl -f http://localhost:8000/health || exit 1"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 60
+      }
+    }
+  ]
+}
